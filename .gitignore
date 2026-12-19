@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.cache/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/decision-payload.json
+*.log
