@@ -9,7 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 5181 --strictPort",
     "typecheck": "tsc --noEmit",
     "pokemon": "node scripts/build-pokemon.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
