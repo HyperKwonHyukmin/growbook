@@ -37,9 +37,9 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           for i in 1 2 3 4 5 6; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" https://growbook-sync.hyperkwon.com/api/state || true)
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://growbook-sync.khm7529.workers.dev/api/state || true)
             echo "growbook-sync /api/state → $code"
             if [ "$code" = "401" ] || [ "$code" = "404" ]; then exit 0; fi
             sleep 10
           done
-          echo "::warning::growbook-sync.hyperkwon.com 이 Worker 응답(401/404)을 주지 않습니다. 대시보드에서 Custom Domain 을 아직 안 붙였거나 Access 로그인에 막혔습니다."
+          echo "::warning::growbook-sync.khm7529.workers.dev 이 Worker 응답(401/404)을 주지 않습니다. 주소(계정 workers.dev 이름)가 바뀌었으면 src/lib/store.ts 의 API 도 고쳐야 합니다."

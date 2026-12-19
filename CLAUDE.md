@@ -34,6 +34,6 @@
 ## 검증
 - `npm test`(규칙·병합·서버), `npm run build`(앱·Worker 타입 검사 + 빌드), 개발 서버를 켜고 `node scripts/shots.mjs`·`node scripts/flow-check.mjs`. 화면을 고치면 캡처를 직접 열어 본다.
 - 가족 기록: `node scripts/sync-check.mjs` — 로컬 Worker(:8787, 매번 새 가족 이름)를 직접 띄우고 브라우저 두 개로 만들기·QR 연결·함께 보기·동시 칭찬·끊김·끊긴 채 다시 열기·연결 끊기를 확인한 뒤 PID 로 끈다. `SHOTS=<폴더>` 를 주면 화면을 찍는다.
-- 개발 서버(`npm run dev`)는 같은 PC 의 `:8787`(`npm run worker:dev`)을 가족 기록 서버로 쓴다. 배포판은 `growbook-sync.hyperkwon.com`.
+- 개발 서버(`npm run dev`)는 같은 PC 의 `:8787`(`npm run worker:dev`)을 가족 기록 서버로 쓴다. 배포판은 `https://growbook-sync.khm7529.workers.dev`(workers.dev 기본 주소).
 - 두 스크립트는 시간을 오늘 아침 8시 30분(한국 시간)에 고정한다. 그래서 같은 항목을 3초 안에 두 번 주는 검사는 중복 방지에 걸린다.
 - 개발 서버 포트 5180(미리보기 5181). 다른 프로젝트 프로세스를 이름으로 끄지 않는다(PID 로만).

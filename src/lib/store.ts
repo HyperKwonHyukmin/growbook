@@ -185,10 +185,10 @@ export function importJson(text: string) {
 }
 
 // ── 가족 기록(여러 기기가 한 기록) ─────────────────────────────
-// 서버 주소: 배포판은 growbook-sync.hyperkwon.com, 개발 서버(npm run dev)는 같은 컴퓨터의 wrangler dev(:8787).
+// 서버 주소: 배포판은 Worker 기본 주소(workers.dev), 개발 서버(npm run dev)는 같은 컴퓨터의 wrangler dev(:8787).
 const API: string =
   (import.meta.env.VITE_SYNC_API as string | undefined) ??
-  (import.meta.env.DEV && typeof location !== "undefined" ? location.protocol + "//" + location.hostname + ":8787" : "https://growbook-sync.hyperkwon.com");
+  (import.meta.env.DEV && typeof location !== "undefined" ? location.protocol + "//" + location.hostname + ":8787" : "https://growbook-sync.khm7529.workers.dev");
 
 const SYNC_KEY = "growbook-sync"; // { key, version, dirty } — 이 기기의 가족 열쇠와 마지막으로 맞춘 판 번호
 const BASE_KEY = "growbook-v2-base"; // 마지막으로 서버와 맞춘 기록(다시 열었을 때 합치기용)

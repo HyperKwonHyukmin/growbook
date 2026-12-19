@@ -32,7 +32,7 @@ node scripts/sync-check.mjs  # 휴대폰 두 대(브라우저 두 개)로 가족
 
 `main`에 올리면 `.github/workflows/pages.yml`이 테스트·빌드 후 Pages 로 배포합니다. 처음 한 번 저장소 **Settings → Pages → Source: GitHub Actions** 를 골라야 합니다. 무료 계정의 Pages 는 **저장소가 공개**여야 합니다.
 
-가족 기록 서버는 `worker/`·`wrangler.jsonc` 가 바뀌면 `.github/workflows/worker.yml` 이 배포합니다. 저장소 **Settings → Secrets and variables → Actions** 에 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한, 다른 앱의 공용 배포 토큰이면 됨)과 `CLOUDFLARE_ACCOUNT_ID` 가 있어야 합니다. 없으면 배포를 건너뛰고 경고만 남깁니다. 첫 배포 뒤 한 번 Cloudflare 대시보드 **Workers & Pages → growbook-sync → Settings → Domains & Routes → Add → Custom domain** 에 `growbook-sync.hyperkwon.com` 을 붙입니다.
+가족 기록 서버는 `worker/`·`wrangler.jsonc` 가 바뀌면 `.github/workflows/worker.yml` 이 배포합니다. 저장소 **Settings → Secrets and variables → Actions** 에 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한, 다른 앱의 공용 배포 토큰이면 됨)과 `CLOUDFLARE_ACCOUNT_ID` 가 있어야 합니다. 없으면 배포를 건너뛰고 경고만 남깁니다. 서버 주소는 workers.dev 기본 주소(`https://growbook-sync.khm7529.workers.dev`)라 대시보드 작업이 없습니다.
 
 ## 비밀번호를 잊었을 때
 
