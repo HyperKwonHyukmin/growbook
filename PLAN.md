@@ -35,6 +35,6 @@
 - 실제 휴대폰에서는 아직 확인하지 못했다(개발 서버가 이 PC 전용 주소).
 
 ## 다음 단계 후보
-1. **GitHub 저장소 만들기와 Pages 배포** — 아직 git 저장소가 아니다. 사용자가 요청하면 진행.
+1. ~~GitHub 저장소 만들기와 Pages 배포~~ — 2026-12-19 완료. 저장소 `HyperKwonHyukmin/growbook`(공개), 주소 https://hyperkwonhyukmin.github.io/growbook/
 2. **두 부모 동기화** — 정적 사이트는 그대로 두고 API 만 따로 둔다. 후보: Cloudflare Worker + Durable Object(가족 하나 = 객체 하나, 요청을 하나씩 처리해 중복 차감이 구조적으로 없음). 인증은 가족 키를 각 휴대폰에 한 번 입력. 이때 `store.ts` 만 서버판으로 교체.
 3. 진화 때 울음소리, 영상·게임 타이머.
