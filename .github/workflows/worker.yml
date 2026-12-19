@@ -1,0 +1,45 @@
+# 가족 기록 서버(Cloudflare Worker growbook-sync) 배포.
+# 필요: 저장소 Settings → Secrets and variables → Actions 에 CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# 없으면 테스트만 하고 배포는 건너뛴다(경고 남김).
+name: Deploy family sync worker
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", "wrangler.jsonc", "package-lock.json", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit -p worker
+      - name: Secrets 확인
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        run: echo "::warning::CLOUDFLARE_API_TOKEN 또는 CLOUDFLARE_ACCOUNT_ID 가 없어 Worker 배포를 건너뜁니다."
+      - name: 배포
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: npx wrangler deploy
+      - name: 응답 확인
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://growbook-sync.hyperkwon.com/api/state || true)
+            echo "growbook-sync /api/state → $code"
+            if [ "$code" = "401" ] || [ "$code" = "404" ]; then exit 0; fi
+            sleep 10
+          done
+          echo "::warning::growbook-sync.hyperkwon.com 이 Worker 응답(401/404)을 주지 않습니다. 대시보드에서 Custom Domain 을 아직 안 붙였거나 Access 로그인에 막혔습니다."

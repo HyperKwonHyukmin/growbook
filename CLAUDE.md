@@ -13,13 +13,17 @@
 - 재촉하지 않는다: 연속 기록은 부모 기록에만, 빨강·초록 경고색을 쓰지 않는다.
 
 ## 공개 사이트 제약 (GitHub Pages)
-- 저장소·사이트가 공개다. **아이 이름·기록·사진을 저장소에 넣지 않는다**(기록은 브라우저 localStorage 에만, 예시는 `scripts/fixture.mjs` 의 가짜 기록).
+- 저장소·사이트가 공개다. **아이 이름·기록·사진을 저장소에 넣지 않는다**(기록은 휴대폰 localStorage 와 가족 기록 서버에만, 예시는 `scripts/fixture.mjs` 의 가짜 기록·가명 '하늘').
+- 가족 열쇠는 비밀값이다. 대화·파일·커밋·로그에 남기지 않는다. 서버는 열쇠의 SHA-256 만 저장한다.
 - 포켓몬 **그림 파일을 저장소에 넣지 않는다**. `src/lib/pokemon.ts` 의 `artUrl` 로 PokeAPI 그림 주소를 직접 쓴다.
 - 자람(Jaram, 공부 앱)과는 별개. 데이터를 주고받지 않는다.
 
 ## 구조
 - `src/lib/logic.ts` — 상태를 바꾸는 규칙(순수 함수): 별 원장(칭찬·벌점·취소는 반대 거래·보상 바꾸기·환불), 습관 체크, 메모 정리. 테스트 `tests/logic.test.ts`.
-- `src/lib/store.ts` — localStorage 저장(열쇠 `growbook-v2`)·구독·알림·부모 영역 잠금(5분)·백업. 서버 동기화로 바꿀 때 이 파일만 교체하는 것을 목표로 둔다.
+- `src/lib/store.ts` — localStorage 저장(열쇠 `growbook-v2`)·구독·알림·부모 영역 잠금(5분)·백업·**가족 기록 동기화**. 상태를 바꾸는 것은 모두 `run(fn)` 을 거친다(동기화 대기열에 그 동작이 들어감). 직접 `setState` 는 기록 전체 교체(가져오기·처음부터)에만.
+  - 동기화: `growbook-sync`(열쇠·판 번호·안 올린 것 있음), `growbook-v2-base`(마지막으로 맞춘 기록). 409 면 서버 기록 위에 대기열 동작을 다시 함, 끊긴 채 다시 열면 `merge.ts` 로 결과 병합.
+- `worker/` — 가족 기록 서버. `core.ts` 규칙(만들기 한 번·열쇠 확인·판 번호·하루 백업, Node 테스트 `tests/sync-core.test.ts`), `index.ts` 출처 확인 + Durable Object `Family`(SQLite, 50만 자씩 나눠 저장). 설정 `wrangler.jsonc`, 배포 `.github/workflows/worker.yml`.
+- `src/screens/parent/Family.tsx` — 설정 → 가족(만들기·QR·연결 주소·서버 백업·끊기). `App.tsx` 가 `#join=열쇠` 를 읽고 주소창에서 바로 지운다.
 - `src/lib/pokemon.ts` — 파트너 단계(알 → 진화 순서 → 빛나는 모습), `STAGE_XP`, 갈래 진화 선택. `src/lib/say.ts` — 파트너 말풍선 한 줄.
 - `src/lib/stats.ts` — 그날 진행, 완료율, 졸업 추천(14일·90%), 이어서 한 날 수.
 - `src/screens/kid/` — 오늘(스티커판)·보상·내 친구. `src/screens/parent/` — 별 주기(칭찬·벌점)·보상·기록·설정. `src/screens/Onboarding.tsx` — 처음 여는 안내.
@@ -28,6 +32,8 @@
 - node 로 직접 돌리는 파일(`tests/`, `scripts/`)이 불러오는 lib 는 값 import 에 `.ts` 확장자를 붙인다(`stats.ts` → `./date.ts`).
 
 ## 검증
-- `npm test`, `npm run build`, 개발 서버를 켜고 `node scripts/shots.mjs`·`node scripts/flow-check.mjs`. 화면을 고치면 캡처를 직접 열어 본다.
+- `npm test`(규칙·병합·서버), `npm run build`(앱·Worker 타입 검사 + 빌드), 개발 서버를 켜고 `node scripts/shots.mjs`·`node scripts/flow-check.mjs`. 화면을 고치면 캡처를 직접 열어 본다.
+- 가족 기록: `node scripts/sync-check.mjs` — 로컬 Worker(:8787, 매번 새 가족 이름)를 직접 띄우고 브라우저 두 개로 만들기·QR 연결·함께 보기·동시 칭찬·끊김·끊긴 채 다시 열기·연결 끊기를 확인한 뒤 PID 로 끈다. `SHOTS=<폴더>` 를 주면 화면을 찍는다.
+- 개발 서버(`npm run dev`)는 같은 PC 의 `:8787`(`npm run worker:dev`)을 가족 기록 서버로 쓴다. 배포판은 `growbook-sync.hyperkwon.com`.
 - 두 스크립트는 시간을 오늘 아침 8시 30분(한국 시간)에 고정한다. 그래서 같은 항목을 3초 안에 두 번 주는 검사는 중복 방지에 걸린다.
 - 개발 서버 포트 5180(미리보기 5181). 다른 프로젝트 프로세스를 이름으로 끄지 않는다(PID 로만).

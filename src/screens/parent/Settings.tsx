@@ -4,13 +4,14 @@ import { dayKey, nowIso, SLOT_KO, SLOTS, WEEKDAY_KO } from "../../lib/date";
 import { freshState } from "../../lib/defaults";
 import { RuleError, uid, xpOf } from "../../lib/logic";
 import { growthOf, monName, STARTERS } from "../../lib/pokemon";
-import { exportJson, hashPin, importJson, keepCopy, markUnlocked, run, setState, toast, useStore } from "../../lib/store";
+import { exportJson, hashPin, importJson, keepCopy, markUnlocked, run, setState, toast, useStore, useSync } from "../../lib/store";
+import { Family } from "./Family";
 import type { Habit, Reward, Rule, Slot, StarItem } from "../../lib/types";
 import { ConfirmButton, Empty, PokeImg, RewardIcon, Seg, Sheet, StageArt, StarIcon, Stepper, stageName } from "../../ui";
 import { IconPicker, MonPicker } from "./pickers";
 
-type Section = "basic" | "habits" | "praise" | "penalty" | "rewards" | "rules" | "backup";
-const SECTIONS: [Section, string][] = [["basic", "기본"], ["habits", "습관"], ["praise", "칭찬"], ["penalty", "벌점"], ["rewards", "보상"], ["rules", "약속"], ["backup", "백업"]];
+type Section = "basic" | "family" | "habits" | "praise" | "penalty" | "rewards" | "rules" | "backup";
+const SECTIONS: [Section, string][] = [["basic", "기본"], ["family", "가족"], ["habits", "습관"], ["praise", "칭찬"], ["penalty", "벌점"], ["rewards", "보상"], ["rules", "약속"], ["backup", "백업"]];
 
 export function Settings() {
   const [sec, setSec] = useState<Section>("basic");
@@ -24,6 +25,7 @@ export function Settings() {
         ))}
       </div>
       {sec === "basic" && <Basic />}
+      {sec === "family" && <Family />}
       {sec === "habits" && <Habits />}
       {sec === "praise" && <Items kind="praise" />}
       {sec === "penalty" && <Items kind="penalty" />}
@@ -576,9 +578,10 @@ function Rules() {
 
 function Backup() {
   const file = useRef<HTMLInputElement>(null);
+  const family = useSync().phase !== "off";
   return (
     <>
-      <p className="p-note">기록은 이 휴대폰의 브라우저에만 있어요. 브라우저 기록을 지우면 함께 사라지니 가끔 파일로 받아 두세요.</p>
+      <p className="p-note">{family ? "가족 기록에 연결돼 있어 서버에도 저장돼요. 그래도 가끔 파일로 받아 두세요. 가져온 백업은 가족 기록 전체를 바꿔요." : "기록은 이 휴대폰의 브라우저에만 있어요. 브라우저 기록을 지우면 함께 사라지니 가끔 파일로 받아 두세요."}</p>
       <section className="card stack">
         <button className="btn navy block" onClick={exportJson}>
           백업 파일 받기
@@ -605,7 +608,7 @@ function Backup() {
         />
       </section>
       <section className="card stack">
-        <p className="p-note in-card">모든 기록을 지우고 처음 여는 안내부터 다시 시작해요. 지우기 전 기록은 이 기기에 한 벌 남겨요.</p>
+        <p className="p-note in-card">모든 기록을 지우고 처음 여는 안내부터 다시 시작해요. 지우기 전 기록은 이 기기에 한 벌 남겨요.{family && " 가족 기록에 연결된 다른 휴대폰에서도 지워져요."}</p>
         <ConfirmButton
           className="btn ghost block"
           confirm="한 번 더 누르면 모두 지우고 다시 시작해요"

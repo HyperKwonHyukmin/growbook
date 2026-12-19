@@ -5,3 +5,5 @@ dist/
 .impeccable/review/
 .impeccable/decision-payload.json
 *.log
+.wrangler/
+.dev.vars

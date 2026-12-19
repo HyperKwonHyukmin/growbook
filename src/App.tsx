@@ -3,7 +3,8 @@ import { BookOpen, Gift, Lock, Settings as Gear, Star } from "lucide-react";
 import { closeCelebrate, useCelebrate } from "./actions";
 import { josa } from "./lib/josa";
 import { balanceOf } from "./lib/logic";
-import { clearToasts, hashPin, isSaveFailed, isUnlocked, markUnlocked, useStore } from "./lib/store";
+import { RuleError } from "./lib/logic";
+import { clearToasts, hashPin, isSaveFailed, isUnlocked, joinFamily, joinLink, markUnlocked, toast, useStore, useSync } from "./lib/store";
 import { parseHash, type Go, type KidTab, type ParentTab, type Route } from "./routes";
 import { Onboarding } from "./screens/Onboarding";
 import { Friend } from "./screens/kid/Friend";
@@ -13,6 +14,7 @@ import { Records } from "./screens/parent/Records";
 import { RewardsParent } from "./screens/parent/RewardsParent";
 import { Settings } from "./screens/parent/Settings";
 import { Stars } from "./screens/parent/Stars";
+import { statusText } from "./screens/parent/Family";
 import { Sheet, StageArt, StarIcon, stageName, Toasts } from "./ui";
 
 const KID_TABS: [KidTab, string][] = [["today", "오늘"], ["reward", "보상"], ["friend", "내 친구"]];
@@ -36,6 +38,51 @@ function Celebrate() {
       <button className="btn yellow big" onClick={closeCelebrate} autoFocus>
         와!
       </button>
+    </div>
+  );
+}
+
+/** 주소의 #join=열쇠 를 읽고 주소창에서는 바로 지운다(열쇠가 화면·방문 기록에 남지 않게). */
+function takeJoinKey() {
+  const m = location.hash.match(/^#join=([A-Za-z0-9_-]+)/);
+  if (!m) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  return joinLink().endsWith("=" + m[1]) ? null : m[1]; // 이미 같은 가족 기록이면 물을 것 없음
+}
+
+// 처음 열 때 한 번만 읽는다(개발 모드에서 초기화가 두 번 불려도 열쇠를 놓치지 않게).
+const firstJoinKey = takeJoinKey();
+
+/** 다른 휴대폰이 보낸 QR·주소로 들어왔을 때 */
+function JoinPrompt({ k, onDone }: { k: string; onDone: () => void }) {
+  const s = useStore();
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="onboard">
+      <div className="onboard-card">
+        <h1>가족 칭찬판에 연결할까요?</h1>
+        <p>다른 휴대폰에서 보낸 연결이에요. 연결하면 이 휴대폰도 같은 칭찬판을 함께 써요.{s.onboarded && " 이 휴대폰에 있던 기록은 가족 기록으로 바뀌어요(지금 기록은 한 벌 남겨 둬요)."}</p>
+        <button
+          className="btn yellow block"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await joinFamily(k);
+              toast("가족 기록에 연결했어요");
+              onDone();
+            } catch (e) {
+              toast(e instanceof RuleError ? e.message : "연결하지 못했어요. 다시 해 주세요.", "error");
+              setBusy(false);
+            }
+          }}
+        >
+          {busy ? "연결하는 중…" : "연결하기"}
+        </button>
+        <button className="btn ghost-on-blue block" onClick={onDone}>
+          그만두기
+        </button>
+      </div>
     </div>
   );
 }
@@ -98,9 +145,13 @@ export function App() {
   const s = useStore();
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   const [pinOpen, setPinOpen] = useState(false);
+  const [joinKey, setJoinKey] = useState(firstJoinKey);
+  const sync = useSync();
 
   useEffect(() => {
     const f = () => {
+      const k = takeJoinKey();
+      if (k) setJoinKey(k);
       setRoute(parseHash(location.hash));
       scrollTo({ top: 0 });
     };
@@ -134,6 +185,14 @@ export function App() {
       go("parent/stars");
     } else setPinOpen(true);
   };
+
+  if (joinKey)
+    return (
+      <>
+        <JoinPrompt k={joinKey} onDone={() => setJoinKey(null)} />
+        <Toasts />
+      </>
+    );
 
   if (!s.onboarded)
     return (
@@ -191,6 +250,11 @@ export function App() {
         </button>
       </header>
       {saveFail}
+      {(sync.phase === "offline" || sync.phase === "error") && (
+        <p className="sync-note" role="status">
+          {statusText(sync)}
+        </p>
+      )}
       <main className="p-main">
         {tab === "stars" && <Stars go={go} />}
         {tab === "reward" && <RewardsParent go={go} />}
